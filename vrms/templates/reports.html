@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+  <section class="page-header">
+    <div class="page-title">
+      <div class="eyebrow">Management Review</div>
+      <h1>Read performance, not just transactions.</h1>
+      <p>Filter by date range to review how the fleet performed over time, then compare that with live rental activity.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <h2>Report Filters</h2>
+        <div class="helper">Choose a period for revenue and utilization analysis.</div>
+      </div>
+    </div>
+    <form method="get">
+      <div class="form-grid">
+        <label>Start Date
+          <input name="start_date" type="date" value="{{ filters.start_date }}">
+        </label>
+        <label>End Date
+          <input name="end_date" type="date" value="{{ filters.end_date }}">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="primary" type="submit">Generate Report</button>
+      </div>
+    </form>
+  </section>
+  <section class="stats">
+    <article class="card metric-card">
+      <div class="stat-label">Active Rentals</div>
+      <div class="stat-number">{{ report.summary.active_rentals|int }}</div>
+    </article>
+    <article class="card metric-card">
+      <div class="stat-label">Vehicles Used</div>
+      <div class="stat-number">{{ report.summary.vehicles_used|int }}</div>
+    </article>
+    <article class="card metric-card">
+      <div class="stat-label">Period Revenue</div>
+      <div class="stat-number">{{ "%.2f"|format(report.summary.period_revenue) }}</div>
+    </article>
+    <article class="card metric-card">
+      <div class="stat-label">Completed Rentals</div>
+      <div class="stat-number">{{ report.summary.completed_rentals|int }}</div>
+    </article>
+  </section>
+  <div class="grid two">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Fleet Usage Summary</h2>
+          <div class="helper">Which vehicles are earning use and revenue in the selected period.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vehicle</th>
+              <th>Rental Count</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in report.usage_rows %}
+              <tr>
+                <td>{{ row.registration_number }} / {{ row.model }}</td>
+                <td>{{ row.rental_count }}</td>
+                <td>{{ "%.2f"|format(row.revenue) }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3">No completed rentals match the selected period yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Active Rentals</h2>
+          <div class="helper">This live list helps compare current workload with period summaries.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rental ID</th>
+              <th>Customer</th>
+              <th>Vehicle</th>
+              <th>Pickup Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in report.active_rows %}
+              <tr>
+                <td>{{ row.rental_id }}</td>
+                <td>{{ row.full_name }}</td>
+                <td>{{ row.registration_number }} / {{ row.model }}</td>
+                <td>{{ row.actual_pickup_time }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4">No active rentals right now.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+{% endblock %}

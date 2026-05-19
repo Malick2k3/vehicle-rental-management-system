@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Customer History{% endblock %}
+{% block content %}
+  <section class="page-header">
+    <div class="page-title">
+      <div class="eyebrow">Customer Trace</div>
+      <h1>Review the rental story of one customer.</h1>
+      <p>Use this screen when you need to explain who booked what, when the rental moved, and how much was charged.</p>
+    </div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Select Customer</h2>
+          <div class="helper">Choose a customer to load their booking and rental timeline.</div>
+        </div>
+      </div>
+      <form method="get">
+        <label>Customer
+          <select name="customer_id" required>
+            <option value="">Select a customer</option>
+            {% for customer in customers %}
+              <option value="{{ customer.customer_id }}" {% if selected_customer_id == customer.customer_id|string %}selected{% endif %}>
+                {{ customer.full_name }} / {{ customer.license_number }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="form-actions">
+          <button class="primary" type="submit">View History</button>
+        </div>
+      </form>
+      {% if selected_customer %}
+        <div class="callout">Showing history for <strong>{{ selected_customer.full_name }}</strong>.</div>
+      {% endif %}
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Rental History</h2>
+          <div class="helper">This table stays useful for both customer support and oral defense traceability.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking</th>
+              <th>Vehicle</th>
+              <th>Pickup</th>
+              <th>Return</th>
+              <th>Status</th>
+              <th>Final Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in history_rows %}
+              <tr>
+                <td>{{ row.booking_id }}</td>
+                <td>{{ row.registration_number }} / {{ row.model }}</td>
+                <td>{{ row.actual_pickup_time or row.planned_pickup_date }}</td>
+                <td>{{ row.actual_return_time or row.planned_return_date }}</td>
+                <td>{{ row.rental_status or "Not Picked Up" }}</td>
+                <td>{{ "%.2f"|format(row.final_cost or 0) }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6">Select a customer to view rental history.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+{% endblock %}

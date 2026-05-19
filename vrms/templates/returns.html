@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Returns{% endblock %}
+{% block content %}
+  <section class="page-header">
+    <div class="page-title">
+      <div class="eyebrow">Return Workspace</div>
+      <h1>Close the rental and decide the vehicle's next status.</h1>
+      <p>This page handles inspection, mileage, extra charges, and whether the vehicle goes back to availability or maintenance.</p>
+    </div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Active Rentals</h2>
+          <div class="helper">Pick the rental ID from this list before closing the transaction.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer</th>
+              <th>Vehicle</th>
+              <th>Pickup Time</th>
+              <th>Start Mileage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rental in active_rentals %}
+              <tr>
+                <td>{{ rental.rental_id }}</td>
+                <td>{{ rental.full_name }}</td>
+                <td>{{ rental.registration_number }} / {{ rental.model }}</td>
+                <td>{{ rental.actual_pickup_time }}</td>
+                <td>{{ rental.start_mileage }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5">No active rentals yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Process Return</h2>
+          <div class="helper">Capture the return state carefully. This is where cost and final vehicle status are decided.</div>
+        </div>
+      </div>
+      <form method="post">
+        <div class="form-grid">
+          <label>Rental ID
+            <input name="rental_id" type="number" min="1" required>
+          </label>
+          <label>Return Time
+            <input name="return_time" type="datetime-local" value="{{ now_iso }}" required>
+          </label>
+          <label>End Mileage
+            <input name="end_mileage" type="number" min="0" required>
+          </label>
+          <label>Return Condition
+            <select name="return_condition" required>
+              <option value="Good">Good</option>
+              <option value="Damaged">Damaged</option>
+            </select>
+          </label>
+          <label class="span-two">Damage Notes
+            <textarea name="damage_notes"></textarea>
+          </label>
+          <label>Fuel Note
+            <input name="fuel_note">
+          </label>
+          <label>Extra Damage Fee
+            <input name="extra_damage_fee" type="number" step="0.01" min="0" value="0">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Close Rental</button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

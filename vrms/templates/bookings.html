@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+  <section class="page-header">
+    <div class="page-title">
+      <div class="eyebrow">Booking Workspace</div>
+      <h1>Search availability, then reserve with confidence.</h1>
+      <p>This screen is the booking desk. First filter vehicles by dates and price, then create, adjust, or cancel the reservation from the same workspace.</p>
+    </div>
+    <div class="page-meta">
+      <span class="meta-pill">Rule: no overlapping rentals</span>
+      <span class="meta-pill">Rule: available vehicles only</span>
+    </div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>1. Search Available Vehicles</h2>
+          <div class="helper">Start with dates. The system only shows vehicles that remain free for the full requested period.</div>
+        </div>
+      </div>
+      <form method="get">
+        <div class="form-grid">
+          <label>Pickup Date
+            <input name="pickup_date" type="date" value="{{ filters.pickup_date }}" required>
+          </label>
+          <label>Return Date
+            <input name="return_date" type="date" value="{{ filters.return_date }}" required>
+          </label>
+          <label>Category
+            <select name="category_id">
+              <option value="">All categories</option>
+              {% for category in categories %}
+                <option value="{{ category.category_id }}" {% if filters.category_id == category.category_id|string %}selected{% endif %}>
+                  {{ category.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Maximum Daily Rate
+            <input name="max_daily_rate" type="number" min="0" step="0.01" value="{{ filters.max_daily_rate }}">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Search Availability</button>
+        </div>
+      </form>
+
+      {% if filters.pickup_date and filters.return_date %}
+        <div class="card-header">
+          <div class="card-title">
+            <h3>Matching Vehicles</h3>
+            <div class="helper">Use the vehicle ID from this table in the booking form on the right.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Registration</th>
+                <th>Model</th>
+                <th>Category</th>
+                <th>Daily Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for vehicle in available_vehicles %}
+                <tr>
+                  <td>{{ vehicle.vehicle_id }}</td>
+                  <td>{{ vehicle.registration_number }}</td>
+                  <td>{{ vehicle.model }}</td>
+                  <td>{{ vehicle.category_name }}</td>
+                  <td>{{ "%.2f"|format(vehicle.daily_rate) }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5">No available vehicles for the selected period.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>2. Create Booking</h2>
+          <div class="helper">After searching, choose the customer and copy the vehicle ID from the results table.</div>
+        </div>
+      </div>
+      <form method="post">
+        <input type="hidden" name="action" value="create_booking">
+        <div class="form-grid">
+          <label>Customer
+            <select name="customer_id" required>
+              {% for customer in customers %}
+                <option value="{{ customer.customer_id }}">{{ customer.full_name }} ({{ customer.license_number }})</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Vehicle ID
+            <input name="vehicle_id" type="number" min="1" required>
+          </label>
+          <label>Pickup Date
+            <input name="pickup_date" type="date" value="{{ filters.pickup_date }}" required>
+          </label>
+          <label>Return Date
+            <input name="return_date" type="date" value="{{ filters.return_date }}" required>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Create Booking</button>
+        </div>
+      </form>
+      <div class="callout">Tip: if you are learning the app, use this page in one pass: search dates, note the vehicle ID, then create the reservation immediately.</div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <h2>Confirmed Bookings</h2>
+        <div class="helper">These bookings are ready for pickup or later adjustment.</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Vehicle</th>
+            <th>Pickup</th>
+            <th>Return</th>
+            <th>Estimated Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in confirmed_bookings %}
+            <tr>
+              <td>{{ booking.booking_id }}</td>
+              <td>{{ booking.full_name }}</td>
+              <td>{{ booking.registration_number }} / {{ booking.model }}</td>
+              <td>{{ booking.planned_pickup_date }}</td>
+              <td>{{ booking.planned_return_date }}</td>
+              <td>{{ "%.2f"|format(booking.estimated_cost) }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6">No confirmed bookings yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>3. Modify Booking</h2>
+          <div class="helper">Only confirmed bookings can be edited. Use the booking ID from the table above.</div>
+        </div>
+      </div>
+      <form method="post">
+        <input type="hidden" name="action" value="modify_booking">
+        <div class="form-grid">
+          <label>Booking ID
+            <input name="booking_id" type="number" min="1" required>
+          </label>
+          <label>Customer
+            <select name="customer_id" required>
+              {% for customer in customers %}
+                <option value="{{ customer.customer_id }}">{{ customer.full_name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Vehicle ID
+            <input name="vehicle_id" type="number" min="1" required>
+          </label>
+          <label>Pickup Date
+            <input name="pickup_date" type="date" required>
+          </label>
+          <label>Return Date
+            <input name="return_date" type="date" required>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Update Booking</button>
+        </div>
+      </form>
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>4. Cancel Booking</h2>
+          <div class="helper">Use this only before pickup. Cancelled bookings stay in history for traceability.</div>
+        </div>
+      </div>
+      <form method="post">
+        <input type="hidden" name="action" value="cancel_booking">
+        <label>Booking ID
+          <input name="booking_id" type="number" min="1" required>
+        </label>
+        <div class="form-actions">
+          <button class="primary" type="submit">Cancel Booking</button>
+        </div>
+      </form>
+      <div class="card-header">
+        <div class="card-title">
+          <h3>All Bookings</h3>
+          <div class="helper">Full booking register, including cancelled or converted items.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer</th>
+              <th>Vehicle</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in all_bookings %}
+              <tr>
+                <td>{{ booking.booking_id }}</td>
+                <td>{{ booking.full_name }}</td>
+                <td>{{ booking.registration_number }} / {{ booking.model }}</td>
+                <td>{{ booking.status }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4">No bookings yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+{% endblock %}

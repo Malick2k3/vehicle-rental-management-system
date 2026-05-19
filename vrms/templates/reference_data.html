@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Reference Data{% endblock %}
+{% block content %}
+  <section class="page-header">
+    <div class="page-title">
+      <div class="eyebrow">Administrative Setup</div>
+      <h1>Define the rental rules before staff touch bookings.</h1>
+      <p>Categories and rates are the control knobs of the system. Set them cleanly here so the operational pages stay simple.</p>
+    </div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Vehicle Categories</h2>
+          <div class="helper">Categories connect the fleet to the rate rules below.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Daily Rate</th>
+              <th>Late Fee</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for category in categories %}
+              <tr>
+                <td>{{ category.name }}</td>
+                <td>{{ category.description }}</td>
+                <td>{{ "%.2f"|format(category.daily_rate) }}</td>
+                <td>{{ "%.2f"|format(category.late_fee_rate) }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4">No categories yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <h3>Add Category</h3>
+      <form method="post">
+        <input type="hidden" name="action" value="create_category">
+        <div class="form-grid">
+          <label>Name
+            <input name="name" required>
+          </label>
+          <label>Description
+            <input name="description">
+          </label>
+          <label>Rate
+            <select name="rate_id" required>
+              {% for rate in rates %}
+                <option value="{{ rate.rate_id }}">Rate {{ rate.rate_id }} / {{ "%.2f"|format(rate.daily_rate) }} per day</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Save Category</button>
+        </div>
+      </form>
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Rental Rates</h2>
+          <div class="helper">These values drive booking estimates and final rental charges.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Daily Rate</th>
+              <th>Late Fee Rate</th>
+              <th>Damage Policy Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rate in rates %}
+              <tr>
+                <td>{{ rate.rate_id }}</td>
+                <td>{{ "%.2f"|format(rate.daily_rate) }}</td>
+                <td>{{ "%.2f"|format(rate.late_fee_rate) }}</td>
+                <td>{{ rate.damage_policy_note }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4">No rental rates yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <h3>Add Rental Rate</h3>
+      <form method="post">
+        <input type="hidden" name="action" value="create_rate">
+        <div class="form-grid">
+          <label>Daily Rate
+            <input name="daily_rate" type="number" min="0" step="0.01" required>
+          </label>
+          <label>Late Fee Rate
+            <input name="late_fee_rate" type="number" min="0" step="0.01" required>
+          </label>
+          <label>Damage Policy Note
+            <input name="damage_policy_note">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Save Rate</button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Vehicle History{% endblock %}
+{% block content %}
+  <section class="page-header">
+    <div class="page-title">
+      <div class="eyebrow">Vehicle Trace</div>
+      <h1>Follow one vehicle across its rental life.</h1>
+      <p>This is the fastest way to understand how a single vehicle moved from pickup to return and what condition decisions were recorded.</p>
+    </div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Select Vehicle</h2>
+          <div class="helper">Choose a vehicle to load its usage timeline.</div>
+        </div>
+      </div>
+      <form method="get">
+        <label>Vehicle
+          <select name="vehicle_id" required>
+            <option value="">Select a vehicle</option>
+            {% for vehicle in vehicles %}
+              <option value="{{ vehicle.vehicle_id }}" {% if selected_vehicle_id == vehicle.vehicle_id|string %}selected{% endif %}>
+                {{ vehicle.registration_number }} / {{ vehicle.model }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="form-actions">
+          <button class="primary" type="submit">View Usage</button>
+        </div>
+      </form>
+      {% if selected_vehicle %}
+        <div class="callout">Showing usage for <strong>{{ selected_vehicle.registration_number }} / {{ selected_vehicle.model }}</strong>.</div>
+      {% endif %}
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Usage History</h2>
+          <div class="helper">Useful for maintenance review, asset traceability, and report defense.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rental</th>
+              <th>Customer</th>
+              <th>Pickup</th>
+              <th>Return</th>
+              <th>Condition</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in history_rows %}
+              <tr>
+                <td>{{ row.rental_id }}</td>
+                <td>{{ row.full_name }}</td>
+                <td>{{ row.actual_pickup_time }}</td>
+                <td>{{ row.actual_return_time or "-" }}</td>
+                <td>{{ row.return_condition or row.initial_condition or "-" }}</td>
+                <td>{{ row.inspection_decision or row.rental_status }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6">Select a vehicle to view usage history.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+{% endblock %}

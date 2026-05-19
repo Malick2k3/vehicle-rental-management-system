@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Pickups{% endblock %}
+{% block content %}
+  <section class="page-header">
+    <div class="page-title">
+      <div class="eyebrow">Pickup Workspace</div>
+      <h1>Convert a reservation into an active rental.</h1>
+      <p>Use this page after the customer arrives. Confirm the booking, capture mileage and initial condition, then dispatch the vehicle.</p>
+    </div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Bookings Ready For Pickup</h2>
+          <div class="helper">Use the booking ID from this table in the pickup form.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer</th>
+              <th>Vehicle</th>
+              <th>Pickup Date</th>
+              <th>Return Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in confirmed_bookings %}
+              <tr>
+                <td>{{ booking.booking_id }}</td>
+                <td>{{ booking.full_name }}</td>
+                <td>{{ booking.registration_number }} / {{ booking.model }}</td>
+                <td>{{ booking.planned_pickup_date }}</td>
+                <td>{{ booking.planned_return_date }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5">No confirmed bookings waiting for pickup.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Confirm Pickup</h2>
+          <div class="helper">This step switches the vehicle from reserved to rented.</div>
+        </div>
+      </div>
+      <form method="post">
+        <div class="form-grid">
+          <label>Booking ID
+            <input name="booking_id" type="number" min="1" required>
+          </label>
+          <label>Pickup Time
+            <input name="pickup_time" type="datetime-local" value="{{ now_iso }}" required>
+          </label>
+          <label>Start Mileage
+            <input name="start_mileage" type="number" min="0" required>
+          </label>
+          <label>Initial Vehicle Condition
+            <select name="initial_condition" required>
+              <option value="Good">Good</option>
+              <option value="Fair">Fair</option>
+              <option value="NeedsAttention">Needs Attention</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Confirm Pickup</button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

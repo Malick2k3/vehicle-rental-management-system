@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  <section class="page-header">
+    <div class="page-title">
+      <h1>Dashboard</h1>
+    </div>
+  </section>
+
+  <section class="stats">
+    <article class="card metric-card">
+      <div class="stat-label">Active Rentals</div>
+      <div class="stat-number">{{ summary.active_rentals|int }}</div>
+    </article>
+    <article class="card metric-card">
+      <div class="stat-label">Confirmed Bookings</div>
+      <div class="stat-number">{{ summary.confirmed_bookings|int }}</div>
+    </article>
+    <article class="card metric-card">
+      <div class="stat-label">Available Vehicles</div>
+      <div class="stat-number">{{ summary.available_vehicles|int }}</div>
+    </article>
+    <article class="card metric-card">
+      <div class="stat-label">Completed Revenue</div>
+      <div class="stat-number">{{ "%.2f"|format(summary.revenue) }}</div>
+    </article>
+  </section>
+{% endblock %}

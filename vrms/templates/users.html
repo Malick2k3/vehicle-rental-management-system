@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Access{% endblock %}
+{% block content %}
+  <section class="page-header">
+    <div class="page-title">
+      <div class="eyebrow">Access Control</div>
+      <h1>Control who can operate, review, or configure the system.</h1>
+      <p>This page is the security gate. Create accounts and assign the role that matches the work each person should perform.</p>
+    </div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Access And Roles</h2>
+          <div class="helper">Review existing access and adjust roles when responsibilities change.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+              <tr>
+                <td>{{ user.user_id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.role_name }}</td>
+                <td>{{ "Active" if user.is_active else "Inactive" }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4">No users yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <h3>Assign Role</h3>
+      <form method="post">
+        <input type="hidden" name="action" value="assign_role">
+        <div class="form-grid">
+          <label>User
+            <select name="user_id" required>
+              {% for user in users %}
+                <option value="{{ user.user_id }}">{{ user.username }} / {{ user.role_name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Role
+            <select name="role_id" required>
+              {% for role in roles %}
+                <option value="{{ role.role_id }}">{{ role.role_name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Update Role</button>
+        </div>
+      </form>
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Create Account</h2>
+          <div class="helper">Add a new internal account and assign the right access from the start.</div>
+        </div>
+      </div>
+      <form method="post">
+        <input type="hidden" name="action" value="create_user">
+        <div class="form-grid">
+          <label>Username
+            <input name="username" required>
+          </label>
+          <label>Password
+            <input name="password" type="password" required>
+          </label>
+          <label>Role
+            <select name="role_id" required>
+              {% for role in roles %}
+                <option value="{{ role.role_id }}">{{ role.role_name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Save User</button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}
