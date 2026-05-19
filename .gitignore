@@ -1,0 +1,25 @@
+.vercel/
+
+# Python cache / compiled files
+__pycache__/
+vrms/__pycache__/
+*.py[cod]
+
+# Local runtime data
+instance/
+
+# Local tooling / scratch space
+.playwright-mcp/
+.vendor/
+scratch/
+tmp/
+tools/
+
+# Generated previews and intermediate exports
+output/presentation_previews/
+output/pdf/
+output/*_compat.pptx
+
+# OS/editor noise
+Thumbs.db
+.DS_Store
